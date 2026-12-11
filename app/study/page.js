@@ -4,7 +4,22 @@ import { useEffect, useRef, useState } from "react";
 import { getDueWords, updateWordAfterReview } from "../../lib/words";
 import { addReview } from "../../lib/reviews";
 import { calculateNextReview } from "../../lib/scheduling";
+import { gradeAnswer } from "../../lib/grading";
 import Link from "next/link";
+
+function StudyHeader({ right }) {
+  return (
+    <header className="mx-auto flex h-20 max-w-5xl items-center justify-between">
+      <Link
+        href="/"
+        className="text-lg font-bold tracking-tight text-[#172554]"
+      >
+        Vocabulary
+      </Link>
+      {right}
+    </header>
+  );
+}
 
 export default function StudyPage() {
   const [word, setWord] = useState(null);
@@ -15,6 +30,11 @@ export default function StudyPage() {
   const [sessionTotal, setSessionTotal] = useState(0);
   const [reviewedCount, setReviewedCount] = useState(0);
 
+  // New: retry + feedback state
+  const [retried, setRetried] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+  const [typoNote, setTypoNote] = useState(null);
+
   const startedAt = useRef(Date.now());
 
   useEffect(() => {
@@ -24,8 +44,6 @@ export default function StudyPage() {
   async function loadWord() {
     try {
       setLoading(true);
-      //await new Promise((resolve) => setTimeout(resolve, 500)); // Simulate loading delay
-      //SetTimeout(() => {}, 500); // Simulate loading delay
       const words = await getDueWords();
       setSessionTotal((current) => (current === 0 ? words.length : current));
 
@@ -38,6 +56,9 @@ export default function StudyPage() {
       setAnswer("");
       setHintLevel(0);
       setResult(null);
+      setRetried(false);
+      setFeedback(null);
+      setTypoNote(null);
       startedAt.current = Date.now();
     } catch (error) {
       console.error("Failed to load practice word:", error);
@@ -48,14 +69,11 @@ export default function StudyPage() {
 
   function getHint() {
     if (!word) return;
-
     setHintLevel((current) => Math.min(current + 1, 2));
   }
 
   function getHintText() {
-    if (!word || hintLevel === 0) {
-      return null;
-    }
+    if (!word || hintLevel === 0) return null;
 
     if (hintLevel === 1) {
       return `Starts with "${word.word.charAt(0)}"`;
@@ -63,31 +81,43 @@ export default function StudyPage() {
 
     return word.word
       .split("")
-      .map((character, index) => {
-        if (index === 0 || index === word.word.length - 1) {
-          return character;
-        }
-
-        return "_";
-      })
+      .map((character, index) =>
+        index === 0 || index === word.word.length - 1 ? character : "_",
+      )
       .join(" ");
   }
 
   async function checkAnswer() {
-    if (!word || !answer.trim() || result) {
+    if (!word || !answer.trim() || result) return;
+
+    const grade = gradeAnswer(answer, word);
+
+    // Right word family, wrong form: one free retry, nothing saved.
+    if (grade === "other_form" && !retried) {
+      setRetried(true);
+      setFeedback(
+        word.part_of_speech
+          ? `Close! That's a different form of the word. This one needs the ${word.part_of_speech}.`
+          : "Close! That's a different form of the word. Try the exact form from the definition.",
+      );
       return;
     }
 
-    const normalizedAnswer = answer.trim().toLowerCase();
-    const normalizedWord = word.word.trim().toLowerCase();
+    const correct = grade === "correct" || grade === "typo";
 
-    const correct = normalizedAnswer === normalizedWord;
+    let reviewResult;
+    if (!correct) {
+      reviewResult = "forgot";
+    } else if (hintLevel > 0 || retried) {
+      reviewResult = "hint";
+    } else {
+      reviewResult = "recalled";
+    }
 
-    const reviewResult = correct
-      ? hintLevel === 0
-        ? "recalled"
-        : "hint"
-      : "forgot";
+    if (grade === "typo") {
+      setTypoNote(`Watch the spelling: ${word.word}`);
+    }
+    setFeedback(null);
 
     const responseTimeMs = Date.now() - startedAt.current;
 
@@ -140,21 +170,16 @@ export default function StudyPage() {
   if (!word) {
     return (
       <main className="min-h-screen bg-[#F8FAFC] px-6">
-        <header className="mx-auto flex h-20 max-w-5xl items-center justify-between">
-          <Link
-            href="/"
-            className="text-lg font-bold tracking-tight text-[#172554]"
-          >
-            Vocabulary
-          </Link>
-
-          <Link
-            href="/"
-            className="text-sm font-medium text-slate-500 hover:text-[#2563EB]"
-          >
-            Dashboard
-          </Link>
-        </header>
+        <StudyHeader
+          right={
+            <Link
+              href="/"
+              className="text-sm font-medium text-slate-500 hover:text-[#2563EB]"
+            >
+              Dashboard
+            </Link>
+          }
+        />
 
         <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-2xl items-center justify-center">
           <div className="w-full rounded-3xl border border-[#E2E8F0] bg-white p-8 text-center shadow-sm md:p-12">
@@ -193,21 +218,16 @@ export default function StudyPage() {
 
     return (
       <main className="min-h-screen bg-[#F8FAFC] px-6">
-        <header className="mx-auto flex h-20 max-w-5xl items-center justify-between">
-          <Link
-            href="/"
-            className="text-lg font-bold tracking-tight text-[#172554]"
-          >
-            Vocabulary
-          </Link>
-
-          <Link
-            href="/"
-            className="text-sm font-medium text-slate-500 hover:text-[#2563EB]"
-          >
-            Dashboard
-          </Link>
-        </header>
+        <StudyHeader
+          right={
+            <Link
+              href="/"
+              className="text-sm font-medium text-slate-500 hover:text-[#2563EB]"
+            >
+              Dashboard
+            </Link>
+          }
+        />
 
         <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-2xl items-center justify-center py-10">
           <div className="w-full rounded-3xl border border-[#E2E8F0] bg-white p-8 text-center shadow-sm md:p-12">
@@ -229,13 +249,25 @@ export default function StudyPage() {
               {result === "recalled"
                 ? "Perfect recall"
                 : result === "hint"
-                  ? "Correct with a hint"
+                  ? "Correct with a little help"
                   : "Keep practicing"}
             </p>
 
             <h1 className="mt-3 text-4xl font-bold tracking-tight text-[#172554]">
               {word.word}
             </h1>
+
+            {word.part_of_speech && (
+              <span className="mt-3 inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
+                {word.part_of_speech}
+              </span>
+            )}
+
+            {typoNote && (
+              <p className="mt-3 text-sm font-medium text-amber-600">
+                {typoNote}
+              </p>
+            )}
 
             <p className="mx-auto mt-5 max-w-lg text-lg leading-8 text-slate-600">
               {word.definition}
@@ -274,80 +306,24 @@ export default function StudyPage() {
     );
   }
 
-  // return (
-  //   <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-6 py-12">
-  //     <p className="text-center text-sm text-gray-500">Practice</p>
-
-  //     <h1 className="mt-12 text-center text-xl font-semibold">
-  //       What word means:
-  //     </h1>
-
-  //     <p className="mt-5 text-center text-2xl leading-relaxed">
-  //       &quot;{word.definition}&quot;
-  //     </p>
-
-  //     <input
-  //       value={answer}
-  //       onChange={(event) => setAnswer(event.target.value)}
-  //       onKeyDown={(event) => {
-  //         if (event.key === "Enter") {
-  //           checkAnswer();
-  //         }
-  //       }}
-  //       placeholder="Type the word..."
-  //       autoCapitalize="none"
-  //       autoCorrect="off"
-  //       className="mt-10 rounded-lg border px-4 py-4 text-lg outline-none focus:ring-2"
-  //     />
-
-  //     <button
-  //       onClick={checkAnswer}
-  //       className="mt-4 rounded-lg bg-black px-5 py-4 font-medium text-white"
-  //     >
-  //       Check
-  //     </button>
-
-  //     {hintLevel > 0 && (
-  //       <div className="mt-5 rounded-lg bg-gray-100 p-4 text-center">
-  //         <p className="text-sm font-semibold text-gray-500">Hint</p>
-
-  //         <p className="mt-2 text-lg tracking-widest">{getHintText()}</p>
-  //       </div>
-  //     )}
-
-  //     {hintLevel < 2 && (
-  //       <button onClick={getHint} className="mt-3 p-3 text-sm font-semibold">
-  //         {hintLevel === 0 ? "Give me a hint" : "Give me another hint"}
-  //       </button>
-  //     )}
-  //   </main>
-  // );
   return (
     <main className="min-h-screen bg-[#F8FAFC] px-6">
-      {/* Header */}
-      <header className="mx-auto flex h-20 max-w-5xl items-center justify-between">
-        <Link
-          href="/"
-          className="text-lg font-bold tracking-tight text-[#172554]"
-        >
-          Vocabulary
-        </Link>
+      <StudyHeader
+        right={
+          <div className="flex items-center gap-5">
+            <span className="hidden text-sm text-slate-400 sm:block">
+              Active recall
+            </span>
+            <Link
+              href="/"
+              className="text-sm font-medium text-slate-500 hover:text-[#2563EB]"
+            >
+              Exit
+            </Link>
+          </div>
+        }
+      />
 
-        <div className="flex items-center gap-5">
-          <span className="hidden text-sm text-slate-400 sm:block">
-            Active recall
-          </span>
-
-          <Link
-            href="/"
-            className="text-sm font-medium text-slate-500 hover:text-[#2563EB]"
-          >
-            Exit
-          </Link>
-        </div>
-      </header>
-
-      {/* Practice area */}
       <div className="mx-auto max-w-2xl pt-8 pb-16">
         {/* Progress */}
         <div className="mb-8">
@@ -360,7 +336,7 @@ export default function StudyPage() {
 
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200">
             <div
-              className="h-full w-1/3 rounded-full bg-[#2563EB]"
+              className="h-full rounded-full bg-[#2563EB]"
               style={{
                 width: `${
                   sessionTotal > 0 ? (reviewedCount / sessionTotal) * 100 : 0
@@ -378,7 +354,7 @@ export default function StudyPage() {
             </div>
 
             <p className="mt-7 text-sm font-semibold tracking-wider text-slate-400 uppercase">
-              What word means
+              What {word.part_of_speech || "word"} means
             </p>
 
             <p className="mt-5 text-2xl leading-relaxed font-semibold tracking-tight text-[#172554] md:text-3xl">
@@ -410,6 +386,12 @@ export default function StudyPage() {
               autoFocus
               className="w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-4 text-lg text-[#172554] transition outline-none placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-4 focus:ring-blue-50"
             />
+
+            {feedback && (
+              <div className="mt-3 rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">
+                {feedback}
+              </div>
+            )}
 
             <button
               onClick={checkAnswer}

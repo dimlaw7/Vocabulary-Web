@@ -2,15 +2,20 @@
 
 import { useState } from "react";
 import { addWord } from "../../lib/words";
+import { PARTS_OF_SPEECH, FORM_FIELDS } from "../../lib/partsOfSpeech";
 
 export default function AddWordPage() {
-  const [form, setForm] = useState({
+  const EMPTY_FORM = {
     word: "",
     definition: "",
     example: "",
     pronunciation: "",
     language: "English",
-  });
+    part_of_speech: "",
+    forms: {},
+  };
+
+  const [form, setForm] = useState(EMPTY_FORM);
 
   const [message, setMessage] = useState("");
 
@@ -20,6 +25,15 @@ export default function AddWordPage() {
     setForm((current) => ({
       ...current,
       [name]: value,
+    }));
+  }
+
+  function handleFormChange(event) {
+    const { name, value } = event.target;
+
+    setForm((current) => ({
+      ...current,
+      forms: { ...current.forms, [name]: value },
     }));
   }
 
@@ -33,13 +47,7 @@ export default function AddWordPage() {
 
     await addWord(form);
 
-    setForm({
-      word: "",
-      definition: "",
-      example: "",
-      pronunciation: "",
-      language: "English",
-    });
+    setForm(EMPTY_FORM);
 
     setMessage("Word added successfully.");
   }
@@ -58,6 +66,49 @@ export default function AddWordPage() {
             className="w-full rounded-lg border px-4 py-3"
             placeholder="e.g. diligent"
           />
+        </div>
+
+        <div>
+          <label className="mb-2 block text-sm font-medium">
+            Part of speech
+          </label>
+          <select
+            name="part_of_speech"
+            value={form.part_of_speech}
+            onChange={handleChange}
+            className="w-full rounded-lg border px-4 py-3"
+          >
+            <option value="">Select...</option>
+            {PARTS_OF_SPEECH.map((pos) => (
+              <option key={pos} value={pos}>
+                {pos}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-sm font-medium">
+            Other forms <span className="text-gray-400">(optional)</span>
+          </label>
+          <p className="mb-3 text-xs text-gray-500">
+            Related forms help the app tell a spelling slip from a wrong word
+            form.
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            {FORM_FIELDS.filter((f) => f !== form.part_of_speech).map(
+              (field) => (
+                <input
+                  key={field}
+                  name={field}
+                  value={form.forms[field] || ""}
+                  onChange={handleFormChange}
+                  placeholder={`${field} form`}
+                  className="rounded-lg border px-4 py-3"
+                />
+              ),
+            )}
+          </div>
         </div>
 
         <div>
