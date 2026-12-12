@@ -3,17 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  getDueWords,
+  getStudyQueue,
   getWords,
   updateWordAfterReview,
   addUserSentence,
 } from "../../lib/words";
-import SentenceExercise from "../components/study/SentenceExercise";
 import { addReview } from "../../lib/reviews";
 import { calculateNextReview } from "../../lib/scheduling";
 import { pickExercise } from "../../lib/exercises";
 import TypedExercise from "../components/study/TypedExercise";
 import ChoiceExercise from "../components/study/ChoiceExercise";
+import SentenceExercise from "../components/study/SentenceExercise";
+
+const RELEARN_GAP = 3; // cards before a missed word comes back
+const MAX_RELEARN_ATTEMPTS = 3;
 
 function StudyHeader({ right }) {
   return (
@@ -41,45 +44,73 @@ const dashboardLink = (
 export default function StudyPage() {
   const [word, setWord] = useState(null);
   const [exercise, setExercise] = useState(null);
-  const [outcome, setOutcome] = useState(null); // { result, typoNote, exerciseType }
+  const [isRelearn, setIsRelearn] = useState(false);
+  const [attempts, setAttempts] = useState(0);
+  const [outcome, setOutcome] = useState(null);
   const [loading, setLoading] = useState(true);
   const [sessionTotal, setSessionTotal] = useState(0);
   const [reviewedCount, setReviewedCount] = useState(0);
 
+  const queueRef = useRef([]); // [{ word, relearn, attempts }]
+  const allWordsRef = useRef([]);
   const startedAt = useRef(Date.now());
 
   useEffect(() => {
-    loadWord();
+    startSession();
   }, []);
 
-  async function loadWord() {
+  async function startSession() {
     try {
       setLoading(true);
 
-      const [dueWords, allWords] = await Promise.all([
-        getDueWords(),
+      const [queue, allWords] = await Promise.all([
+        getStudyQueue(),
         getWords(),
       ]);
 
-      setSessionTotal((current) => (current === 0 ? dueWords.length : current));
+      allWordsRef.current = allWords;
+      queueRef.current = queue.map((item) => ({
+        word: item,
+        relearn: false,
+        attempts: 0,
+      }));
 
-      if (dueWords.length === 0) {
-        setWord(null);
-        setExercise(null);
-        return;
-      }
-
-      const next = dueWords[0];
-
-      setWord(next);
-      setExercise(pickExercise(next, allWords));
-      setOutcome(null);
-      startedAt.current = Date.now();
+      setSessionTotal(queue.length);
+      showNext();
     } catch (error) {
-      console.error("Failed to load practice word:", error);
+      console.error("Failed to start session:", error);
     } finally {
       setLoading(false);
     }
+  }
+
+  function showNext() {
+    const item = queueRef.current.shift();
+
+    if (!item) {
+      setWord(null);
+      setExercise(null);
+      setOutcome(null);
+      return;
+    }
+
+    setWord(item.word);
+    setIsRelearn(item.relearn);
+    setAttempts(item.attempts);
+    setExercise(pickExercise(item.word, allWordsRef.current));
+    setOutcome(null);
+    startedAt.current = Date.now();
+  }
+
+  // Put a missed word back a few cards later
+  function requeue(missedWord, nextAttempts) {
+    const position = Math.min(RELEARN_GAP, queueRef.current.length);
+
+    queueRef.current.splice(position, 0, {
+      word: missedWord,
+      relearn: true,
+      attempts: nextAttempts,
+    });
   }
 
   async function handleComplete({
@@ -92,6 +123,26 @@ export default function StudyPage() {
     const correct =
       grade === "correct" || grade === "typo" || grade === "partial";
 
+    const typoNote =
+      grade === "typo" ? `Watch the spelling: ${exercise.target}` : null;
+
+    // Relearning pass: practice only. The schedule was already set when the
+    // word was missed, so nothing is saved here.
+    if (isRelearn) {
+      if (!correct && attempts + 1 < MAX_RELEARN_ATTEMPTS) {
+        requeue(word, attempts + 1);
+      }
+
+      setOutcome({
+        result: correct ? "recalled" : "forgot",
+        exerciseType: exercise.type,
+        relearn: true,
+        userSentence: null,
+        typoNote,
+      });
+      return;
+    }
+
     let reviewResult;
     if (!correct) {
       reviewResult = "forgot";
@@ -101,7 +152,6 @@ export default function StudyPage() {
       hintsUsed > 0 ||
       retried
     ) {
-      // Recognition, partial and assisted answers earn credit on a slower schedule
       reviewResult = "hint";
     } else {
       reviewResult = "recalled";
@@ -127,26 +177,31 @@ export default function StudyPage() {
 
       await updateWordAfterReview(word.id, nextState);
 
-      // Keep only sentences the user judged good: they get reused as cloze prompts
       if (exercise.type === "sentence" && saveSentence && sentence) {
         await addUserSentence(word.id, sentence);
       }
 
-      setWord((current) => ({
-        ...current,
+      const updatedWord = {
+        ...word,
         repetitions: nextState.repetitions,
         interval: nextState.interval,
         ease_factor: nextState.easeFactor,
         next_review_at: nextState.nextReviewAt,
         last_reviewed_at: new Date().toISOString(),
-      }));
+      };
+
+      setWord(updatedWord);
+
+      if (reviewResult === "forgot") {
+        requeue(updatedWord, 0);
+      }
 
       setOutcome({
         result: reviewResult,
         exerciseType: exercise.type,
+        relearn: false,
         userSentence: exercise.type === "sentence" ? sentence : null,
-        typoNote:
-          grade === "typo" ? `Watch the spelling: ${exercise.target}` : null,
+        typoNote,
       });
       setReviewedCount((current) => current + 1);
     } catch (error) {
@@ -210,7 +265,9 @@ export default function StudyPage() {
 
     let label = "Keep practicing";
 
-    if (outcome.exerciseType === "sentence") {
+    if (outcome.relearn) {
+      label = wasCorrect ? "Back on track" : "Still tricky";
+    } else if (outcome.exerciseType === "sentence") {
       if (outcome.result === "recalled") label = "Well used";
       else if (outcome.result === "hint") label = "Almost there";
     } else if (outcome.result === "recalled") {
@@ -298,7 +355,7 @@ export default function StudyPage() {
             )}
 
             <button
-              onClick={loadWord}
+              onClick={showNext}
               className="mt-8 w-full rounded-xl bg-[#2563EB] px-6 py-4 font-semibold text-white transition hover:bg-blue-700"
             >
               Continue
@@ -309,7 +366,7 @@ export default function StudyPage() {
     );
   }
 
-  const exerciseKey = `${word.id}-${reviewedCount}`;
+  const exerciseKey = `${word.id}-${reviewedCount}-${attempts}-${isRelearn}`;
 
   return (
     <main className="min-h-screen bg-[#F8FAFC] px-6">
@@ -334,7 +391,7 @@ export default function StudyPage() {
           <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span>Practice</span>
             <span>
-              {reviewedCount} of {sessionTotal} reviewed
+              {Math.min(reviewedCount, sessionTotal)} of {sessionTotal} reviewed
             </span>
           </div>
 
@@ -343,12 +400,21 @@ export default function StudyPage() {
               className="h-full rounded-full bg-[#2563EB]"
               style={{
                 width: `${
-                  sessionTotal > 0 ? (reviewedCount / sessionTotal) * 100 : 0
+                  sessionTotal > 0
+                    ? (Math.min(reviewedCount, sessionTotal) / sessionTotal) *
+                      100
+                    : 0
                 }%`,
               }}
             />
           </div>
         </div>
+
+        {isRelearn && (
+          <p className="mb-3 text-center text-xs font-semibold text-amber-600">
+            Second look: you missed this one earlier
+          </p>
+        )}
 
         {exercise.type === "choice" ? (
           <ChoiceExercise
