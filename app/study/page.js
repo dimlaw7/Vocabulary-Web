@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getDueWords, updateWordAfterReview } from "../../lib/words";
+import Link from "next/link";
+import { getDueWords, getWords, updateWordAfterReview } from "../../lib/words";
 import { addReview } from "../../lib/reviews";
 import { calculateNextReview } from "../../lib/scheduling";
-import { gradeAnswer } from "../../lib/grading";
-import Link from "next/link";
+import { pickExercise } from "../../lib/exercises";
+import TypedExercise from "../components/study/TypedExercise";
+import ChoiceExercise from "../components/study/ChoiceExercise";
 
 function StudyHeader({ right }) {
   return (
@@ -21,19 +23,22 @@ function StudyHeader({ right }) {
   );
 }
 
+const dashboardLink = (
+  <Link
+    href="/"
+    className="text-sm font-medium text-slate-500 hover:text-[#2563EB]"
+  >
+    Dashboard
+  </Link>
+);
+
 export default function StudyPage() {
   const [word, setWord] = useState(null);
-  const [answer, setAnswer] = useState("");
-  const [hintLevel, setHintLevel] = useState(0);
-  const [result, setResult] = useState(null);
+  const [exercise, setExercise] = useState(null);
+  const [outcome, setOutcome] = useState(null); // { result, typoNote, exerciseType }
   const [loading, setLoading] = useState(true);
   const [sessionTotal, setSessionTotal] = useState(0);
   const [reviewedCount, setReviewedCount] = useState(0);
-
-  // New: retry + feedback state
-  const [retried, setRetried] = useState(false);
-  const [feedback, setFeedback] = useState(null);
-  const [typoNote, setTypoNote] = useState(null);
 
   const startedAt = useRef(Date.now());
 
@@ -44,21 +49,25 @@ export default function StudyPage() {
   async function loadWord() {
     try {
       setLoading(true);
-      const words = await getDueWords();
-      setSessionTotal((current) => (current === 0 ? words.length : current));
 
-      if (words.length === 0) {
+      const [dueWords, allWords] = await Promise.all([
+        getDueWords(),
+        getWords(),
+      ]);
+
+      setSessionTotal((current) => (current === 0 ? dueWords.length : current));
+
+      if (dueWords.length === 0) {
         setWord(null);
+        setExercise(null);
         return;
       }
 
-      setWord(words[0]);
-      setAnswer("");
-      setHintLevel(0);
-      setResult(null);
-      setRetried(false);
-      setFeedback(null);
-      setTypoNote(null);
+      const next = dueWords[0];
+
+      setWord(next);
+      setExercise(pickExercise(next, allWords));
+      setOutcome(null);
       startedAt.current = Date.now();
     } catch (error) {
       console.error("Failed to load practice word:", error);
@@ -67,57 +76,18 @@ export default function StudyPage() {
     }
   }
 
-  function getHint() {
-    if (!word) return;
-    setHintLevel((current) => Math.min(current + 1, 2));
-  }
-
-  function getHintText() {
-    if (!word || hintLevel === 0) return null;
-
-    if (hintLevel === 1) {
-      return `Starts with "${word.word.charAt(0)}"`;
-    }
-
-    return word.word
-      .split("")
-      .map((character, index) =>
-        index === 0 || index === word.word.length - 1 ? character : "_",
-      )
-      .join(" ");
-  }
-
-  async function checkAnswer() {
-    if (!word || !answer.trim() || result) return;
-
-    const grade = gradeAnswer(answer, word);
-
-    // Right word family, wrong form: one free retry, nothing saved.
-    if (grade === "other_form" && !retried) {
-      setRetried(true);
-      setFeedback(
-        word.part_of_speech
-          ? `Close! That's a different form of the word. This one needs the ${word.part_of_speech}.`
-          : "Close! That's a different form of the word. Try the exact form from the definition.",
-      );
-      return;
-    }
-
+  async function handleComplete({ grade, hintsUsed, retried }) {
     const correct = grade === "correct" || grade === "typo";
 
     let reviewResult;
     if (!correct) {
       reviewResult = "forgot";
-    } else if (hintLevel > 0 || retried) {
+    } else if (exercise.type === "choice" || hintsUsed > 0 || retried) {
+      // Recognition and assisted answers earn credit, but a slower schedule
       reviewResult = "hint";
     } else {
       reviewResult = "recalled";
     }
-
-    if (grade === "typo") {
-      setTypoNote(`Watch the spelling: ${word.word}`);
-    }
-    setFeedback(null);
 
     const responseTimeMs = Date.now() - startedAt.current;
 
@@ -125,29 +95,35 @@ export default function StudyPage() {
       await addReview({
         wordId: word.id,
         result: reviewResult,
-        hintsUsed: hintLevel,
+        hintsUsed: hintsUsed,
         responseTimeMs,
+        exerciseType: exercise.type,
       });
 
-      const nextLearningState = calculateNextReview({
+      const nextState = calculateNextReview({
         repetitions: word.repetitions,
         interval: word.interval,
         easeFactor: word.ease_factor,
         result: reviewResult,
       });
 
-      await updateWordAfterReview(word.id, nextLearningState);
+      await updateWordAfterReview(word.id, nextState);
 
       setWord((current) => ({
         ...current,
-        repetitions: nextLearningState.repetitions,
-        interval: nextLearningState.interval,
-        ease_factor: nextLearningState.easeFactor,
-        next_review_at: nextLearningState.nextReviewAt,
+        repetitions: nextState.repetitions,
+        interval: nextState.interval,
+        ease_factor: nextState.easeFactor,
+        next_review_at: nextState.nextReviewAt,
         last_reviewed_at: new Date().toISOString(),
       }));
 
-      setResult(reviewResult);
+      setOutcome({
+        result: reviewResult,
+        exerciseType: exercise.type,
+        typoNote:
+          grade === "typo" ? `Watch the spelling: ${exercise.target}` : null,
+      });
       setReviewedCount((current) => current + 1);
     } catch (error) {
       console.error("Failed to save review:", error);
@@ -170,16 +146,7 @@ export default function StudyPage() {
   if (!word) {
     return (
       <main className="min-h-screen bg-[#F8FAFC] px-6">
-        <StudyHeader
-          right={
-            <Link
-              href="/"
-              className="text-sm font-medium text-slate-500 hover:text-[#2563EB]"
-            >
-              Dashboard
-            </Link>
-          }
-        />
+        <StudyHeader right={dashboardLink} />
 
         <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-2xl items-center justify-center">
           <div className="w-full rounded-3xl border border-[#E2E8F0] bg-white p-8 text-center shadow-sm md:p-12">
@@ -213,21 +180,22 @@ export default function StudyPage() {
     );
   }
 
-  if (result) {
-    const wasCorrect = result === "recalled" || result === "hint";
+  if (outcome) {
+    const wasCorrect =
+      outcome.result === "recalled" || outcome.result === "hint";
+
+    let label = "Keep practicing";
+    if (outcome.result === "recalled") label = "Perfect recall";
+    else if (outcome.result === "hint") {
+      label =
+        outcome.exerciseType === "choice"
+          ? "Correct"
+          : "Correct with a little help";
+    }
 
     return (
       <main className="min-h-screen bg-[#F8FAFC] px-6">
-        <StudyHeader
-          right={
-            <Link
-              href="/"
-              className="text-sm font-medium text-slate-500 hover:text-[#2563EB]"
-            >
-              Dashboard
-            </Link>
-          }
-        />
+        <StudyHeader right={dashboardLink} />
 
         <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-2xl items-center justify-center py-10">
           <div className="w-full rounded-3xl border border-[#E2E8F0] bg-white p-8 text-center shadow-sm md:p-12">
@@ -246,11 +214,7 @@ export default function StudyPage() {
                 wasCorrect ? "text-emerald-600" : "text-amber-600"
               }`}
             >
-              {result === "recalled"
-                ? "Perfect recall"
-                : result === "hint"
-                  ? "Correct with a little help"
-                  : "Keep practicing"}
+              {label}
             </p>
 
             <h1 className="mt-3 text-4xl font-bold tracking-tight text-[#172554]">
@@ -263,9 +227,9 @@ export default function StudyPage() {
               </span>
             )}
 
-            {typoNote && (
+            {outcome.typoNote && (
               <p className="mt-3 text-sm font-medium text-amber-600">
-                {typoNote}
+                {outcome.typoNote}
               </p>
             )}
 
@@ -278,7 +242,6 @@ export default function StudyPage() {
                 <p className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
                   Example
                 </p>
-
                 <p className="mt-2 leading-7 text-slate-600 italic">
                   &ldquo;{word.example}&rdquo;
                 </p>
@@ -306,6 +269,8 @@ export default function StudyPage() {
     );
   }
 
+  const exerciseKey = `${word.id}-${reviewedCount}`;
+
   return (
     <main className="min-h-screen bg-[#F8FAFC] px-6">
       <StudyHeader
@@ -325,7 +290,6 @@ export default function StudyPage() {
       />
 
       <div className="mx-auto max-w-2xl pt-8 pb-16">
-        {/* Progress */}
         <div className="mb-8">
           <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span>Practice</span>
@@ -346,90 +310,26 @@ export default function StudyPage() {
           </div>
         </div>
 
-        {/* Question card */}
-        <section className="rounded-3xl border border-[#E2E8F0] bg-white p-7 shadow-sm md:p-10">
-          <div className="text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFF6FF] text-xl text-[#2563EB]">
-              ?
-            </div>
+        {exercise.type === "choice" ? (
+          <ChoiceExercise
+            key={exerciseKey}
+            exercise={exercise}
+            word={word}
+            onComplete={handleComplete}
+          />
+        ) : (
+          <TypedExercise
+            key={exerciseKey}
+            exercise={exercise}
+            onComplete={handleComplete}
+          />
+        )}
 
-            <p className="mt-7 text-sm font-semibold tracking-wider text-slate-400 uppercase">
-              What {word.part_of_speech || "word"} means
-            </p>
-
-            <p className="mt-5 text-2xl leading-relaxed font-semibold tracking-tight text-[#172554] md:text-3xl">
-              &ldquo;{word.definition}&rdquo;
-            </p>
-          </div>
-
-          {/* Answer */}
-          <div className="mt-10">
-            <label
-              htmlFor="answer"
-              className="mb-2 block text-sm font-medium text-slate-600"
-            >
-              Your answer
-            </label>
-
-            <input
-              id="answer"
-              value={answer}
-              onChange={(event) => setAnswer(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  checkAnswer();
-                }
-              }}
-              placeholder="Type the word you remember..."
-              autoCapitalize="none"
-              autoCorrect="off"
-              autoFocus
-              className="w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-4 text-lg text-[#172554] transition outline-none placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-4 focus:ring-blue-50"
-            />
-
-            {feedback && (
-              <div className="mt-3 rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">
-                {feedback}
-              </div>
-            )}
-
-            <button
-              onClick={checkAnswer}
-              disabled={!answer.trim()}
-              className="mt-3 w-full rounded-xl bg-[#2563EB] px-5 py-4 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
-            >
-              Check answer
-            </button>
-          </div>
-
-          {/* Hint */}
-          <div className="mt-6 text-center">
-            {hintLevel > 0 && (
-              <div className="mb-4 rounded-2xl bg-amber-50 px-5 py-4">
-                <p className="text-xs font-semibold tracking-wider text-amber-600 uppercase">
-                  Hint
-                </p>
-
-                <p className="mt-2 text-lg font-medium tracking-widest text-amber-800">
-                  {getHintText()}
-                </p>
-              </div>
-            )}
-
-            {hintLevel < 2 && (
-              <button
-                onClick={getHint}
-                className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-[#2563EB]"
-              >
-                {hintLevel === 0 ? "Give me a hint" : "Give me another hint"}
-              </button>
-            )}
-          </div>
-        </section>
-
-        <p className="mt-5 text-center text-xs text-slate-400">
-          Press Enter to check your answer
-        </p>
+        {exercise.type !== "choice" && (
+          <p className="mt-5 text-center text-xs text-slate-400">
+            Press Enter to check your answer
+          </p>
+        )}
       </div>
     </main>
   );
