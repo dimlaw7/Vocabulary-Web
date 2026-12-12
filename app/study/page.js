@@ -1,19 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { pickExercise } from "../../lib/exercises";
+import { addReview } from "../../lib/reviews";
+import { calculateNextReview } from "../../lib/scheduling";
+import { DEFAULT_SETTINGS, getSettings } from "../../lib/settings";
 import {
+  addUserSentence,
   getStudyQueue,
   getWords,
   updateWordAfterReview,
-  addUserSentence,
 } from "../../lib/words";
-import { addReview } from "../../lib/reviews";
-import { calculateNextReview } from "../../lib/scheduling";
-import { pickExercise } from "../../lib/exercises";
-import TypedExercise from "../components/study/TypedExercise";
 import ChoiceExercise from "../components/study/ChoiceExercise";
 import SentenceExercise from "../components/study/SentenceExercise";
+import TypedExercise from "../components/study/TypedExercise";
 
 const RELEARN_GAP = 3; // cards before a missed word comes back
 const MAX_RELEARN_ATTEMPTS = 3;
@@ -53,6 +54,7 @@ export default function StudyPage() {
 
   const queueRef = useRef([]); // [{ word, relearn, attempts }]
   const allWordsRef = useRef([]);
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const startedAt = useRef(Date.now());
 
   useEffect(() => {
@@ -63,10 +65,13 @@ export default function StudyPage() {
     try {
       setLoading(true);
 
-      const [queue, allWords] = await Promise.all([
+      const [queue, allWords, loadedSettings] = await Promise.all([
         getStudyQueue(),
         getWords(),
+        getSettings(),
       ]);
+
+      setSettings(loadedSettings);
 
       allWordsRef.current = allWords;
       queueRef.current = queue.map((item) => ({
@@ -173,6 +178,7 @@ export default function StudyPage() {
         interval: word.interval,
         easeFactor: word.ease_factor,
         result: reviewResult,
+        dayStartHour: settings.dayStartHour,
       });
 
       await updateWordAfterReview(word.id, nextState);
@@ -434,6 +440,7 @@ export default function StudyPage() {
           <TypedExercise
             key={exerciseKey}
             exercise={exercise}
+            strictness={settings.typoStrictness}
             onComplete={handleComplete}
           />
         )}

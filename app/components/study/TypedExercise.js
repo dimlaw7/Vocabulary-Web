@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { gradeAnswer } from "@/lib/grading";
 
-export default function TypedExercise({ exercise, onComplete }) {
+export default function TypedExercise({ exercise, strictness, onComplete }) {
   const [answer, setAnswer] = useState("");
   const [hintLevel, setHintLevel] = useState(0);
   const [retried, setRetried] = useState(false);
@@ -27,10 +27,11 @@ export default function TypedExercise({ exercise, onComplete }) {
   function submit() {
     if (!answer.trim()) return;
 
-    const grade = gradeAnswer(answer, {
-      word: exercise.target,
-      forms: exercise.forms,
-    });
+    const grade = gradeAnswer(
+      answer,
+      { word: exercise.target, forms: exercise.forms },
+      strictness,
+    );
 
     // Right word family, wrong form: one free retry, nothing saved.
     if (grade === "other_form" && !retried) {

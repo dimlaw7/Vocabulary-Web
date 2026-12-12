@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getProgressData, DAILY_GOAL } from "../../lib/progress";
+import { getProgressData } from "../../lib/progress";
 import Sidebar from "../components/Sidebar";
 import Header from "../components/Header";
 import StatCard from "../components/StatCard";
@@ -114,9 +114,9 @@ export default function ProgressPage() {
                   />
                   <StatCard
                     label="Today"
-                    value={`${data.todayCount} / ${DAILY_GOAL}`}
+                    value={`${data.todayCount} / ${data.dailyGoal}`}
                     detail={
-                      data.todayCount >= DAILY_GOAL
+                      data.todayCount >= data.dailyGoal
                         ? "Daily goal reached"
                         : "Reviews toward today's goal"
                     }
@@ -146,7 +146,7 @@ export default function ProgressPage() {
                           </span>
                           <div
                             className={`w-full rounded-t-md ${
-                              day.count >= DAILY_GOAL
+                              day.count >= data.dailyGoal
                                 ? "bg-emerald-500"
                                 : day.count > 0
                                   ? "bg-[#2563EB]"
