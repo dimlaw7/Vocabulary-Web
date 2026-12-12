@@ -1,10 +1,51 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import LeafIcon from "@/public/icon-leaf.png";
-import { HomeIcon, PlusIcon } from "../components/Icons";
+import { HomeIcon, PlusIcon } from "./Icons";
+
+const NAV_ITEMS = [
+  { href: "/", label: "Home", icon: <HomeIcon className="h-5 w-5" /> },
+  { href: "/study", label: "Learn", icon: <span>◉</span> },
+  {
+    href: "/add-word",
+    label: "Add words",
+    icon: <PlusIcon className="h-4 w-4" />,
+  },
+  { href: "/progress", label: "Progress", icon: <span>↗</span> },
+];
+
+const SETTINGS_ITEM = {
+  href: "/settings",
+  label: "Settings",
+  icon: <span>⚙</span>,
+};
+
+function NavLink({ item, pathname }) {
+  const active =
+    item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+
+  return (
+    <Link
+      href={item.href}
+      className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm ${
+        active
+          ? "bg-[#EFF6FF] font-semibold text-[#2563EB]"
+          : "font-medium text-slate-600 hover:bg-slate-50"
+      }`}
+    >
+      {item.icon}
+      {item.label}
+    </Link>
+  );
+}
 
 export default function Sidebar() {
+  const pathname = usePathname();
+
   return (
     <aside className="hidden w-64 border-r border-[#E2E8F0] px-5 py-6 shadow-md lg:flex lg:flex-col">
       <Link
@@ -15,48 +56,13 @@ export default function Sidebar() {
       </Link>
 
       <nav className="mt-10 space-y-1">
-        <Link
-          href="/"
-          className="flex items-center gap-3 rounded-xl bg-[#EFF6FF] px-4 py-3 text-sm font-semibold text-[#2563EB]"
-        >
-          {/* <span>⌂</span> */}
-          <HomeIcon className="h-5 w-5" />
-          Home
-        </Link>
-
-        <Link
-          href="/study"
-          className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50"
-        >
-          <span>◉</span>
-          Learn
-        </Link>
-
-        <Link
-          href="/add-word"
-          className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50"
-        >
-          <PlusIcon className="h-4 w-4" />
-          Add words
-        </Link>
-
-        <Link
-          href="/progress"
-          className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50"
-        >
-          <span>↗</span>
-          Progress
-        </Link>
+        {NAV_ITEMS.map((item) => (
+          <NavLink key={item.href} item={item} pathname={pathname} />
+        ))}
       </nav>
 
       <div className="mt-auto">
-        <Link
-          href="/settings"
-          className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50"
-        >
-          <span>⚙</span>
-          Settings
-        </Link>
+        <NavLink item={SETTINGS_ITEM} pathname={pathname} />
       </div>
     </aside>
   );

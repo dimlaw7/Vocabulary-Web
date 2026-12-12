@@ -1,12 +1,27 @@
-import React from "react";
+"use client";
 
-export default function Header() {
+import React, { useState } from "react";
+
+export default function Header({ title, subtitle }) {
+  // Lazy initializer: computed once, not on every render
+  const [now] = useState(() => new Date());
+
+  const hour = now.getHours();
+  const greeting =
+    hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+
+  const today = now.toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+
   return (
     <header className="flex items-center justify-between border-b border-[#E2E8F0] bg-white px-6 py-4 shadow lg:px-10">
       <div>
-        <p className="text-sm text-slate-500">Sunday, September 20</p>
+        <p className="text-sm text-slate-500">{subtitle ?? today}</p>
         <h1 className="mt-1 text-xl font-bold tracking-tight">
-          Good morning 👋
+          {title ?? `${greeting} 👋`}
         </h1>
       </div>
 
