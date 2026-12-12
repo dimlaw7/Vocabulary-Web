@@ -2,7 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { getDueWords, getWords, updateWordAfterReview } from "../../lib/words";
+import {
+  getDueWords,
+  getWords,
+  updateWordAfterReview,
+  addUserSentence,
+} from "../../lib/words";
+import SentenceExercise from "../components/study/SentenceExercise";
 import { addReview } from "../../lib/reviews";
 import { calculateNextReview } from "../../lib/scheduling";
 import { pickExercise } from "../../lib/exercises";
@@ -76,14 +82,26 @@ export default function StudyPage() {
     }
   }
 
-  async function handleComplete({ grade, hintsUsed, retried }) {
-    const correct = grade === "correct" || grade === "typo";
+  async function handleComplete({
+    grade,
+    hintsUsed,
+    retried,
+    sentence,
+    saveSentence,
+  }) {
+    const correct =
+      grade === "correct" || grade === "typo" || grade === "partial";
 
     let reviewResult;
     if (!correct) {
       reviewResult = "forgot";
-    } else if (exercise.type === "choice" || hintsUsed > 0 || retried) {
-      // Recognition and assisted answers earn credit, but a slower schedule
+    } else if (
+      exercise.type === "choice" ||
+      grade === "partial" ||
+      hintsUsed > 0 ||
+      retried
+    ) {
+      // Recognition, partial and assisted answers earn credit on a slower schedule
       reviewResult = "hint";
     } else {
       reviewResult = "recalled";
@@ -95,7 +113,7 @@ export default function StudyPage() {
       await addReview({
         wordId: word.id,
         result: reviewResult,
-        hintsUsed: hintsUsed,
+        hintsUsed,
         responseTimeMs,
         exerciseType: exercise.type,
       });
@@ -109,6 +127,11 @@ export default function StudyPage() {
 
       await updateWordAfterReview(word.id, nextState);
 
+      // Keep only sentences the user judged good: they get reused as cloze prompts
+      if (exercise.type === "sentence" && saveSentence && sentence) {
+        await addUserSentence(word.id, sentence);
+      }
+
       setWord((current) => ({
         ...current,
         repetitions: nextState.repetitions,
@@ -121,6 +144,7 @@ export default function StudyPage() {
       setOutcome({
         result: reviewResult,
         exerciseType: exercise.type,
+        userSentence: exercise.type === "sentence" ? sentence : null,
         typoNote:
           grade === "typo" ? `Watch the spelling: ${exercise.target}` : null,
       });
@@ -185,8 +209,13 @@ export default function StudyPage() {
       outcome.result === "recalled" || outcome.result === "hint";
 
     let label = "Keep practicing";
-    if (outcome.result === "recalled") label = "Perfect recall";
-    else if (outcome.result === "hint") {
+
+    if (outcome.exerciseType === "sentence") {
+      if (outcome.result === "recalled") label = "Well used";
+      else if (outcome.result === "hint") label = "Almost there";
+    } else if (outcome.result === "recalled") {
+      label = "Perfect recall";
+    } else if (outcome.result === "hint") {
       label =
         outcome.exerciseType === "choice"
           ? "Correct"
@@ -236,6 +265,17 @@ export default function StudyPage() {
             <p className="mx-auto mt-5 max-w-lg text-lg leading-8 text-slate-600">
               {word.definition}
             </p>
+
+            {outcome.userSentence && (
+              <div className="mt-7 rounded-2xl bg-blue-50 p-5 text-left">
+                <p className="text-xs font-semibold tracking-wider text-blue-500 uppercase">
+                  Your sentence
+                </p>
+                <p className="mt-2 leading-7 text-[#172554]">
+                  {outcome.userSentence}
+                </p>
+              </div>
+            )}
 
             {word.example && (
               <div className="mt-7 rounded-2xl bg-slate-50 p-5 text-left">
@@ -317,6 +357,13 @@ export default function StudyPage() {
             word={word}
             onComplete={handleComplete}
           />
+        ) : exercise.type === "sentence" ? (
+          <SentenceExercise
+            key={exerciseKey}
+            exercise={exercise}
+            word={word}
+            onComplete={handleComplete}
+          />
         ) : (
           <TypedExercise
             key={exerciseKey}
@@ -325,7 +372,7 @@ export default function StudyPage() {
           />
         )}
 
-        {exercise.type !== "choice" && (
+        {exercise.type !== "choice" && exercise.type !== "sentence" && (
           <p className="mt-5 text-center text-xs text-slate-400">
             Press Enter to check your answer
           </p>
