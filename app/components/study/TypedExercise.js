@@ -44,9 +44,9 @@ export default function TypedExercise({ exercise, strictness, onComplete }) {
   }
 
   return (
-    <section className="rounded-3xl border border-[#E2E8F0] bg-white p-7 shadow-sm md:p-10">
+    <section className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm md:p-10">
       <div className="text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFF6FF] text-xl text-[#2563EB]">
+        <div className="bg-brand-50 text-brand-600 mx-auto flex h-12 w-12 items-center justify-center rounded-2xl text-xl">
           ?
         </div>
 
@@ -54,7 +54,7 @@ export default function TypedExercise({ exercise, strictness, onComplete }) {
           {exercise.label}
         </p>
 
-        <p className="mt-5 text-2xl leading-relaxed font-semibold tracking-tight text-[#172554] md:text-3xl">
+        <p className="text-ink mt-5 text-2xl leading-relaxed font-semibold tracking-tight md:text-3xl">
           {exercise.quoted ? (
             <>&ldquo;{exercise.prompt}&rdquo;</>
           ) : (
@@ -92,11 +92,11 @@ export default function TypedExercise({ exercise, strictness, onComplete }) {
           autoCapitalize="none"
           autoCorrect="off"
           autoFocus
-          className="w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-4 text-lg text-[#172554] transition outline-none placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-4 focus:ring-blue-50"
+          className="text-ink focus:border-brand-600 focus:ring-brand-50 w-full rounded-xl border border-slate-300 bg-white px-4 py-4 text-lg transition outline-none placeholder:text-slate-400 focus:ring-4"
         />
 
         {feedback && (
-          <div className="mt-3 rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">
+          <div className="bg-brand-50 text-brand-800 mt-3 rounded-xl px-4 py-3 text-sm">
             {feedback}
           </div>
         )}
@@ -104,7 +104,7 @@ export default function TypedExercise({ exercise, strictness, onComplete }) {
         <button
           onClick={submit}
           disabled={!answer.trim()}
-          className="mt-3 w-full rounded-xl bg-[#2563EB] px-5 py-4 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+          className="bg-brand-600 hover:bg-brand-700 mt-3 w-full rounded-xl px-5 py-4 font-semibold text-white transition disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
         >
           Check answer
         </button>
@@ -125,7 +125,7 @@ export default function TypedExercise({ exercise, strictness, onComplete }) {
         {hintLevel < 2 && (
           <button
             onClick={() => setHintLevel((current) => Math.min(current + 1, 2))}
-            className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-[#2563EB]"
+            className="hover:text-brand-600 rounded-lg px-4 py-2 text-sm font-semibold text-slate-500 transition hover:bg-slate-100"
           >
             {hintLevel === 0 ? "Give me a hint" : "Give me another hint"}
           </button>

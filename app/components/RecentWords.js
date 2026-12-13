@@ -3,8 +3,8 @@ import Link from "next/link";
 
 export default function RecentWords({ data }) {
   return (
-    <section className="mt-8 rounded-2xl border border-[#E2E8F0] bg-white">
-      <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-5">
+    <section className="mt-8 rounded-2xl border border-slate-200 bg-white">
+      <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
         <div>
           <h3 className="font-bold">Recent words</h3>
           <p className="mt-1 text-sm text-slate-500">
@@ -12,7 +12,7 @@ export default function RecentWords({ data }) {
           </p>
         </div>
 
-        <Link href="/words" className="text-sm font-semibold text-[#2563EB]">
+        <Link href="/words" className="text-brand-600 text-sm font-semibold">
           View all
         </Link>
       </div>
@@ -25,13 +25,13 @@ export default function RecentWords({ data }) {
 
           <Link
             href="/add-word"
-            className="mt-3 inline-block text-sm font-semibold text-[#2563EB]"
+            className="text-brand-600 mt-3 inline-block text-sm font-semibold"
           >
             Add your first word →
           </Link>
         </div>
       ) : (
-        <div className="divide-y divide-[#E2E8F0]">
+        <div className="divide-y divide-slate-200">
           {data.recentWords.map((item) => (
             <div
               key={item.id}
@@ -47,7 +47,7 @@ export default function RecentWords({ data }) {
                 className={`rounded-full px-3 py-1 text-xs font-medium ${
                   item.repetitions > 0
                     ? "bg-emerald-50 text-emerald-600"
-                    : "bg-blue-50 text-blue-600"
+                    : "bg-brand-50 text-brand-600"
                 }`}
               >
                 {item.repetitions > 0 ? "Learning" : "New"}

@@ -7,7 +7,7 @@ export default function Hero() {
   return (
     <section className="item flex flex-col rounded-3xl p-7 md:flex-row md:p-9">
       <div className="max-w-md">
-        <p className="hidden text-sm font-medium text-blue-100">
+        <p className="text-brand-100 hidden text-sm font-medium">
           Keep building your vocabulary
         </p>
 
@@ -22,7 +22,7 @@ export default function Hero() {
 
         <Link
           href="/study"
-          className="inlin-flex mt-7 hidden items-center rounded-xl bg-white px-5 py-3 font-semibold text-[#2563EB] transition hover:bg-blue-50"
+          className="inlin-flex text-brand-600 hover:bg-brand-50 mt-7 hidden items-center rounded-xl bg-white px-5 py-3 font-semibold transition"
         >
           Start practicing
           <span className="ml-2">→</span>
@@ -37,9 +37,9 @@ export default function Hero() {
       </div>
     </section>
 
-    // <section className="rounded-3xl bg-[#2563EB] p-7 text-white shadow-sm md:p-9">
+    // <section className="rounded-3xl bg-brand-600 p-7 text-white shadow-sm md:p-9">
     //   <div className="max-w-2xl">
-    //     <p className="text-sm font-medium text-blue-100">
+    //     <p className="text-sm font-medium text-brand-100">
     //       Keep building your vocabulary
     //     </p>
 
@@ -47,14 +47,14 @@ export default function Hero() {
     //       Turn the words you know into words you can use.
     //     </h2>
 
-    //     <p className="mt-4 max-w-xl leading-7 text-blue-100">
+    //     <p className="mt-4 max-w-xl leading-7 text-brand-100">
     //       Review your saved words through active recall and spaced
     //       repetition.
     //     </p>
 
     //     <Link
     //       href="/study"
-    //       className="mt-7 inline-flex items-center rounded-xl bg-white px-5 py-3 font-semibold text-[#2563EB] transition hover:bg-blue-50"
+    //       className="mt-7 inline-flex items-center rounded-xl bg-white px-5 py-3 font-semibold text-brand-600 transition hover:bg-brand-50"
     //     >
     //       Start practicing
     //       <span className="ml-2">→</span>

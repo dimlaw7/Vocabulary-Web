@@ -70,9 +70,9 @@ export default function SentenceExercise({ exercise, word, onComplete }) {
   }
 
   return (
-    <section className="rounded-3xl border border-[#E2E8F0] bg-white p-7 shadow-sm md:p-10">
+    <section className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm md:p-10">
       <div className="text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFF6FF] text-xl text-[#2563EB]">
+        <div className="bg-brand-50 text-brand-600 mx-auto flex h-12 w-12 items-center justify-center rounded-2xl text-xl">
           ✎
         </div>
 
@@ -80,7 +80,7 @@ export default function SentenceExercise({ exercise, word, onComplete }) {
           {exercise.label}
         </p>
 
-        <p className="mt-5 text-4xl font-bold tracking-tight text-[#172554]">
+        <p className="text-ink mt-5 text-4xl font-bold tracking-tight">
           {word.word}
         </p>
 
@@ -115,11 +115,11 @@ export default function SentenceExercise({ exercise, word, onComplete }) {
             rows={3}
             autoFocus
             placeholder={`Use "${word.word}" in a sentence about your own life...`}
-            className="w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-4 text-lg text-[#172554] transition outline-none placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-4 focus:ring-blue-50"
+            className="text-ink focus:border-brand-600 focus:ring-brand-50 w-full rounded-xl border border-slate-300 bg-white px-4 py-4 text-lg transition outline-none placeholder:text-slate-400 focus:ring-4"
           />
 
           {feedback && (
-            <div className="mt-3 rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">
+            <div className="bg-brand-50 text-brand-800 mt-3 rounded-xl px-4 py-3 text-sm">
               {feedback}
             </div>
           )}
@@ -127,7 +127,7 @@ export default function SentenceExercise({ exercise, word, onComplete }) {
           <button
             onClick={submitSentence}
             disabled={!sentence.trim()}
-            className="mt-3 w-full rounded-xl bg-[#2563EB] px-5 py-4 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+            className="bg-brand-600 hover:bg-brand-700 mt-3 w-full rounded-xl px-5 py-4 font-semibold text-white transition disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
           >
             Check my sentence
           </button>
@@ -138,7 +138,7 @@ export default function SentenceExercise({ exercise, word, onComplete }) {
             <p className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
               Your sentence
             </p>
-            <p className="mt-2 leading-7 text-[#172554]">{sentence.trim()}</p>
+            <p className="text-ink mt-2 leading-7">{sentence.trim()}</p>
           </div>
 
           {word.example && (
@@ -160,13 +160,13 @@ export default function SentenceExercise({ exercise, word, onComplete }) {
             {checklist.map((item, index) => (
               <label
                 key={item}
-                className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#E2E8F0] px-4 py-3 text-[#172554] hover:bg-slate-50"
+                className="text-ink flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 hover:bg-slate-50"
               >
                 <input
                   type="checkbox"
                   checked={checks[index]}
                   onChange={() => toggleCheck(index)}
-                  className="h-4 w-4 accent-[#2563EB]"
+                  className="accent-brand-600 h-4 w-4"
                 />
                 {item}
               </label>
@@ -175,7 +175,7 @@ export default function SentenceExercise({ exercise, word, onComplete }) {
 
           <button
             onClick={finish}
-            className="mt-5 w-full rounded-xl bg-[#2563EB] px-5 py-4 font-semibold text-white transition hover:bg-blue-700"
+            className="bg-brand-600 hover:bg-brand-700 mt-5 w-full rounded-xl px-5 py-4 font-semibold text-white transition"
           >
             Done
           </button>

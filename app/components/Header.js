@@ -17,7 +17,7 @@ export default function Header({ title, subtitle }) {
   });
 
   return (
-    <header className="flex items-center justify-between border-b border-[#E2E8F0] bg-white px-6 py-4 shadow lg:px-10">
+    <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4 shadow lg:px-10">
       <div>
         <p className="text-sm text-slate-500">{subtitle ?? today}</p>
         <h1 className="mt-1 text-xl font-bold tracking-tight">
@@ -29,7 +29,7 @@ export default function Header({ title, subtitle }) {
         <button
           type="button"
           aria-label="Search"
-          className="hidden h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-slate-500 sm:flex"
+          className="hidden h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 sm:flex"
         >
           ⌕
         </button>
@@ -37,12 +37,12 @@ export default function Header({ title, subtitle }) {
         <button
           type="button"
           aria-label="Toggle theme"
-          className="hidden h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-slate-500 sm:flex"
+          className="hidden h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 sm:flex"
         >
           ☼
         </button>
 
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#DBEAFE] text-sm font-bold text-[#2563EB]">
+        <div className="bg-brand-100 text-brand-600 flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold">
           V
         </div>
       </div>

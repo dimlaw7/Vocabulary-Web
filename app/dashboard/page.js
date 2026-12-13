@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getDashboardData } from "../lib/dashboard";
-import Sidebar from "./components/Sidebar";
-import Header from "./components/Header";
-import RecentWords from "./components/RecentWords";
-import StatCard from "./components/StatCard";
+import { getDashboardData } from "../../lib/dashboard";
+import Sidebar from "../components/Sidebar";
+import Header from "../components/Header";
+import RecentWords from "../components/RecentWords";
+import StatCard from "../components/StatCard";
 
 export default function Home() {
   const [data, setData] = useState(null);
@@ -29,7 +29,7 @@ export default function Home() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50">
         <p className="text-sm text-slate-500">Loading dashboard...</p>
       </main>
     );
@@ -37,7 +37,7 @@ export default function Home() {
 
   if (!data) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50">
         <p className="text-sm text-red-500">Unable to load dashboard.</p>
       </main>
     );
@@ -46,7 +46,7 @@ export default function Home() {
   const reviewProgress = data.dueWords > 0 ? 0 : 100;
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] text-[#172554]">
+    <main className="text-ink min-h-screen bg-slate-50">
       <div className="flex min-h-screen">
         {/* Sidebar */}
         <Sidebar />
@@ -64,9 +64,9 @@ export default function Home() {
               {/* Continue learning */}
 
               {data.totalWords === 0 ? (
-                <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6">
                   <div>
-                    <p className="text-sm font-medium text-[#2563EB]">
+                    <p className="text-brand-600 text-sm font-medium">
                       Continue learning
                     </p>
                   </div>
@@ -77,17 +77,17 @@ export default function Home() {
 
                     <Link
                       href="/add-word"
-                      className="mt-3 inline-block text-sm font-semibold text-[#2563EB]"
+                      className="text-brand-600 mt-3 inline-block text-sm font-semibold"
                     >
                       Add your first word →
                     </Link>
                   </div>
                 </div>
               ) : (
-                <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6">
                   <div className="flex items-start justify-between">
                     <div>
-                      <p className="text-sm font-medium text-[#2563EB]">
+                      <p className="text-brand-600 text-sm font-medium">
                         Continue learning
                       </p>
 
@@ -104,19 +104,19 @@ export default function Home() {
                       </p>
                     </div>
 
-                    <div className="hidden h-12 w-12 items-center justify-center rounded-2xl bg-[#EFF6FF] text-xl text-[#2563EB] sm:flex">
+                    <div className="bg-brand-50 text-brand-600 hidden h-12 w-12 items-center justify-center rounded-2xl text-xl sm:flex">
                       ◉
                     </div>
                   </div>
 
                   {data.dueWords > 0 && (
-                    <div className="mt-6 rounded-2xl bg-[#F8FAFC] p-5">
+                    <div className="mt-6 rounded-2xl bg-slate-50 p-5">
                       <div className="flex items-center justify-between">
                         <span className="text-sm text-slate-500">
                           Today&apos;s review
                         </span>
 
-                        <span className="text-sm font-semibold text-[#2563EB]">
+                        <span className="text-brand-600 text-sm font-semibold">
                           {data.dueWords}{" "}
                           {data.dueWords === 1 ? "word" : "words"}
                         </span>
@@ -124,7 +124,7 @@ export default function Home() {
 
                       <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-200">
                         <div
-                          className="h-full rounded-full bg-[#2563EB]"
+                          className="bg-brand-600 h-full rounded-full"
                           style={{
                             width: `${reviewProgress}%`,
                           }}
@@ -146,7 +146,7 @@ export default function Home() {
                   {data.dueWords > 0 ? (
                     <Link
                       href="/study"
-                      className="mt-5 inline-flex rounded-xl bg-[#172554] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0F1C40]"
+                      className="bg-ink hover:bg-brand-900 mt-5 inline-flex rounded-xl px-5 py-3 text-sm font-semibold text-white"
                     >
                       Start
                     </Link>
@@ -155,13 +155,13 @@ export default function Home() {
               )}
 
               {/* Quick actions */}
-              <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
+              <div className="rounded-2xl border border-slate-200 bg-white p-6">
                 <h3 className="text-lg font-bold">Quick actions</h3>
 
                 <div className="mt-5 space-y-3">
                   <Link
                     href="/add-word"
-                    className="flex items-center justify-between rounded-xl border border-[#E2E8F0] p-4 transition hover:bg-slate-50"
+                    className="flex items-center justify-between rounded-xl border border-slate-200 p-4 transition hover:bg-slate-50"
                   >
                     <div>
                       <p className="font-semibold">Add a new word</p>
@@ -170,12 +170,12 @@ export default function Home() {
                       </p>
                     </div>
 
-                    <span className="text-xl text-[#2563EB]">＋</span>
+                    <span className="text-brand-600 text-xl">＋</span>
                   </Link>
 
                   <Link
                     href="/progress"
-                    className="flex items-center justify-between rounded-xl border border-[#E2E8F0] p-4 transition hover:bg-slate-50"
+                    className="flex items-center justify-between rounded-xl border border-slate-200 p-4 transition hover:bg-slate-50"
                   >
                     <div>
                       <p className="font-semibold">View progress</p>
@@ -184,7 +184,7 @@ export default function Home() {
                       </p>
                     </div>
 
-                    <span className="text-xl text-[#10B981]">↗</span>
+                    <span className="text-brand-500 text-xl">↗</span>
                   </Link>
                 </div>
               </div>

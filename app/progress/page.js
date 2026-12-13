@@ -10,7 +10,7 @@ import StatCard from "../components/StatCard";
 const STAGE_STYLES = {
   new: { label: "New", bar: "bg-slate-300" },
   learning: { label: "Learning", bar: "bg-amber-400" },
-  familiar: { label: "Familiar", bar: "bg-blue-400" },
+  familiar: { label: "Familiar", bar: "bg-brand-400" },
   mastered: { label: "Mastered", bar: "bg-emerald-500" },
 };
 
@@ -24,7 +24,7 @@ const TYPE_LABELS = {
 
 function Panel({ title, description, children }) {
   return (
-    <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
+    <section className="rounded-2xl border border-slate-200 bg-white p-6">
       <h3 className="font-bold">{title}</h3>
       {description && (
         <p className="mt-1 text-sm text-slate-500">{description}</p>
@@ -54,7 +54,7 @@ export default function ProgressPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50">
         <p className="text-sm text-slate-500">Loading progress...</p>
       </main>
     );
@@ -62,7 +62,7 @@ export default function ProgressPage() {
 
   if (!data) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50">
         <p className="text-sm text-red-500">Unable to load progress.</p>
       </main>
     );
@@ -74,7 +74,7 @@ export default function ProgressPage() {
   );
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] text-[#172554]">
+    <main className="text-ink min-h-screen bg-slate-50">
       <div className="flex min-h-screen">
         <Sidebar />
 
@@ -83,13 +83,13 @@ export default function ProgressPage() {
 
           <div className="mx-auto max-w-7xl px-6 py-8 lg:px-10">
             {data.totalReviews === 0 ? (
-              <div className="rounded-2xl border border-[#E2E8F0] bg-white px-6 py-14 text-center">
+              <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center">
                 <p className="text-sm text-slate-500">
                   Your progress will show up here after your first review.
                 </p>
                 <Link
                   href="/study"
-                  className="mt-3 inline-block text-sm font-semibold text-[#2563EB]"
+                  className="text-brand-600 mt-3 inline-block text-sm font-semibold"
                 >
                   Start practicing →
                 </Link>
@@ -149,7 +149,7 @@ export default function ProgressPage() {
                               day.count >= data.dailyGoal
                                 ? "bg-emerald-500"
                                 : day.count > 0
-                                  ? "bg-[#2563EB]"
+                                  ? "bg-brand-600"
                                   : "bg-slate-200"
                             }`}
                             style={{
@@ -248,7 +248,7 @@ export default function ProgressPage() {
 
                             <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
                               <div
-                                className="h-full rounded-full bg-[#2563EB]"
+                                className="bg-brand-600 h-full rounded-full"
                                 style={{ width: `${rate}%` }}
                               />
                             </div>
@@ -274,7 +274,7 @@ export default function ProgressPage() {
                         No missed words yet. Nice.
                       </p>
                     ) : (
-                      <div className="divide-y divide-[#E2E8F0]">
+                      <div className="divide-y divide-slate-200">
                         {data.trickiest.map(({ word, misses }) => (
                           <div
                             key={word.id}
@@ -290,7 +290,7 @@ export default function ProgressPage() {
 
                             <Link
                               href={`/edit-word/${word.id}`}
-                              className="text-sm font-semibold text-[#2563EB]"
+                              className="text-brand-600 text-sm font-semibold"
                             >
                               Improve it →
                             </Link>

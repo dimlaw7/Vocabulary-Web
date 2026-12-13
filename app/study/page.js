@@ -22,10 +22,7 @@ const MAX_RELEARN_ATTEMPTS = 3;
 function StudyHeader({ right }) {
   return (
     <header className="mx-auto flex h-20 max-w-5xl items-center justify-between">
-      <Link
-        href="/"
-        className="text-lg font-bold tracking-tight text-[#172554]"
-      >
+      <Link href="/" className="text-ink text-lg font-bold tracking-tight">
         Vocabulary
       </Link>
       {right}
@@ -36,7 +33,7 @@ function StudyHeader({ right }) {
 const dashboardLink = (
   <Link
     href="/"
-    className="text-sm font-medium text-slate-500 hover:text-[#2563EB]"
+    className="hover:text-brand-600 text-sm font-medium text-slate-500"
   >
     Dashboard
   </Link>
@@ -217,9 +214,9 @@ export default function StudyPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50">
         <div className="text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-[#2563EB]" />
+          <div className="border-t-brand-600 mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-200" />
           <p className="mt-4 text-sm text-slate-500">
             Preparing your review...
           </p>
@@ -230,16 +227,16 @@ export default function StudyPage() {
 
   if (!word) {
     return (
-      <main className="min-h-screen bg-[#F8FAFC] px-6">
+      <main className="min-h-screen bg-slate-50 px-6">
         <StudyHeader right={dashboardLink} />
 
         <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-2xl items-center justify-center">
-          <div className="w-full rounded-3xl border border-[#E2E8F0] bg-white p-8 text-center shadow-sm md:p-12">
+          <div className="w-full rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm md:p-12">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-2xl text-emerald-500">
               ✓
             </div>
 
-            <h1 className="mt-6 text-3xl font-bold tracking-tight text-[#172554]">
+            <h1 className="text-ink mt-6 text-3xl font-bold tracking-tight">
               You&apos;re all caught up!
             </h1>
 
@@ -255,7 +252,7 @@ export default function StudyPage() {
 
             <Link
               href="/"
-              className="mt-8 inline-flex rounded-xl bg-[#2563EB] px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
+              className="bg-brand-600 hover:bg-brand-700 mt-8 inline-flex rounded-xl px-6 py-3 font-semibold text-white transition"
             >
               Back to dashboard
             </Link>
@@ -286,11 +283,11 @@ export default function StudyPage() {
     }
 
     return (
-      <main className="min-h-screen bg-[#F8FAFC] px-6">
+      <main className="min-h-screen bg-slate-50 px-6">
         <StudyHeader right={dashboardLink} />
 
         <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-2xl items-center justify-center py-10">
-          <div className="w-full rounded-3xl border border-[#E2E8F0] bg-white p-8 text-center shadow-sm md:p-12">
+          <div className="w-full rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm md:p-12">
             <div
               className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl text-2xl ${
                 wasCorrect
@@ -309,7 +306,7 @@ export default function StudyPage() {
               {label}
             </p>
 
-            <h1 className="mt-3 text-4xl font-bold tracking-tight text-[#172554]">
+            <h1 className="text-ink mt-3 text-4xl font-bold tracking-tight">
               {word.word}
             </h1>
 
@@ -330,11 +327,11 @@ export default function StudyPage() {
             </p>
 
             {outcome.userSentence && (
-              <div className="mt-7 rounded-2xl bg-blue-50 p-5 text-left">
-                <p className="text-xs font-semibold tracking-wider text-blue-500 uppercase">
+              <div className="bg-brand-50 mt-7 rounded-2xl p-5 text-left">
+                <p className="text-brand-500 text-xs font-semibold tracking-wider uppercase">
                   Your sentence
                 </p>
-                <p className="mt-2 leading-7 text-[#172554]">
+                <p className="text-ink mt-2 leading-7">
                   {outcome.userSentence}
                 </p>
               </div>
@@ -362,7 +359,7 @@ export default function StudyPage() {
 
             <button
               onClick={showNext}
-              className="mt-8 w-full rounded-xl bg-[#2563EB] px-6 py-4 font-semibold text-white transition hover:bg-blue-700"
+              className="bg-brand-600 hover:bg-brand-700 mt-8 w-full rounded-xl px-6 py-4 font-semibold text-white transition"
             >
               Continue
             </button>
@@ -375,7 +372,7 @@ export default function StudyPage() {
   const exerciseKey = `${word.id}-${reviewedCount}-${attempts}-${isRelearn}`;
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] px-6">
+    <main className="min-h-screen bg-slate-50 px-6">
       <StudyHeader
         right={
           <div className="flex items-center gap-5">
@@ -384,7 +381,7 @@ export default function StudyPage() {
             </span>
             <Link
               href="/"
-              className="text-sm font-medium text-slate-500 hover:text-[#2563EB]"
+              className="hover:text-brand-600 text-sm font-medium text-slate-500"
             >
               Exit
             </Link>
@@ -403,7 +400,7 @@ export default function StudyPage() {
 
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200">
             <div
-              className="h-full rounded-full bg-[#2563EB]"
+              className="bg-brand-600 h-full rounded-full"
               style={{
                 width: `${
                   sessionTotal > 0

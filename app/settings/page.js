@@ -35,7 +35,7 @@ const dayStartLabel = (hour) =>
 
 function Section({ title, description, children }) {
   return (
-    <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
+    <section className="rounded-2xl border border-slate-200 bg-white p-6">
       <h3 className="font-bold">{title}</h3>
       {description && (
         <p className="mt-1 text-sm text-slate-500">{description}</p>
@@ -59,7 +59,7 @@ function NumberField({ label, hint, name, value, range, onChange }) {
         max={range[1]}
         value={value}
         onChange={onChange}
-        className="w-32 rounded-lg border border-[#CBD5E1] px-4 py-3 outline-none focus:border-[#2563EB] focus:ring-4 focus:ring-blue-50"
+        className="focus:border-brand-600 focus:ring-brand-50 w-32 rounded-lg border border-slate-300 px-4 py-3 outline-none focus:ring-4"
       />
       <p className="mt-2 text-xs text-slate-500">
         {hint} ({range[0]} to {range[1]})
@@ -109,14 +109,14 @@ export default function SettingsPage() {
 
   if (!form) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50">
         <p className="text-sm text-slate-500">Loading settings...</p>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] text-[#172554]">
+    <main className="text-ink min-h-screen bg-slate-50">
       <div className="flex min-h-screen">
         <Sidebar />
 
@@ -157,8 +157,8 @@ export default function SettingsPage() {
                     key={choice.value}
                     className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${
                       form.typoStrictness === choice.value
-                        ? "border-[#2563EB] bg-[#EFF6FF]"
-                        : "border-[#E2E8F0] hover:bg-slate-50"
+                        ? "border-brand-600 bg-brand-50"
+                        : "border-slate-200 hover:bg-slate-50"
                     }`}
                   >
                     <input
@@ -167,7 +167,7 @@ export default function SettingsPage() {
                       value={choice.value}
                       checked={form.typoStrictness === choice.value}
                       onChange={handleChange}
-                      className="mt-1 accent-[#2563EB]"
+                      className="accent-brand-600 mt-1"
                     />
                     <div>
                       <p className="font-semibold">{choice.label}</p>
@@ -201,7 +201,7 @@ export default function SettingsPage() {
                   name="dayStartHour"
                   value={form.dayStartHour}
                   onChange={handleChange}
-                  className="rounded-lg border border-[#CBD5E1] px-4 py-3 outline-none focus:border-[#2563EB] focus:ring-4 focus:ring-blue-50"
+                  className="focus:border-brand-600 focus:ring-brand-50 rounded-lg border border-slate-300 px-4 py-3 outline-none focus:ring-4"
                 >
                   {Array.from(
                     { length: LIMITS.dayStartHour[1] + 1 },
@@ -223,14 +223,14 @@ export default function SettingsPage() {
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="rounded-xl bg-[#2563EB] px-6 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+                className="bg-brand-600 hover:bg-brand-700 rounded-xl px-6 py-3 font-semibold text-white transition disabled:opacity-50"
               >
                 {saving ? "Saving..." : "Save settings"}
               </button>
 
               <button
                 onClick={handleReset}
-                className="text-sm font-medium text-slate-500 hover:text-[#2563EB]"
+                className="hover:text-brand-600 text-sm font-medium text-slate-500"
               >
                 Reset to defaults
               </button>

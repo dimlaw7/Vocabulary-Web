@@ -83,7 +83,7 @@ export default function WordsPage() {
               </div>
 
               {word.example && (
-                <p className="mt-4 text-sm italic text-gray-500">
+                <p className="mt-4 text-sm text-gray-500 italic">
                   &quot;{word.example}&quot;
                 </p>
               )}

@@ -22,7 +22,7 @@ export default function ChoiceExercise({ exercise, word, onComplete }) {
 
   function optionStyle(option) {
     if (!selectedKey) {
-      return "border-[#E2E8F0] hover:border-[#2563EB] hover:bg-blue-50";
+      return "border-slate-200 hover:border-brand-600 hover:bg-brand-50";
     }
     if (option.correct) {
       return "border-emerald-400 bg-emerald-50 text-emerald-800";
@@ -30,13 +30,13 @@ export default function ChoiceExercise({ exercise, word, onComplete }) {
     if (option.key === selectedKey) {
       return "border-amber-400 bg-amber-50 text-amber-800";
     }
-    return "border-[#E2E8F0] opacity-50";
+    return "border-slate-200 opacity-50";
   }
 
   return (
-    <section className="rounded-3xl border border-[#E2E8F0] bg-white p-7 shadow-sm md:p-10">
+    <section className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm md:p-10">
       <div className="text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFF6FF] text-xl text-[#2563EB]">
+        <div className="bg-brand-50 text-brand-600 mx-auto flex h-12 w-12 items-center justify-center rounded-2xl text-xl">
           ?
         </div>
 
@@ -44,7 +44,7 @@ export default function ChoiceExercise({ exercise, word, onComplete }) {
           {exercise.label}
         </p>
 
-        <p className="mt-5 text-4xl font-bold tracking-tight text-[#172554]">
+        <p className="text-ink mt-5 text-4xl font-bold tracking-tight">
           {word.word}
         </p>
 
@@ -65,7 +65,7 @@ export default function ChoiceExercise({ exercise, word, onComplete }) {
             key={option.key}
             onClick={() => pick(option)}
             disabled={Boolean(selectedKey)}
-            className={`w-full rounded-xl border px-5 py-4 text-left text-[#172554] transition ${optionStyle(option)}`}
+            className={`text-ink w-full rounded-xl border px-5 py-4 text-left transition ${optionStyle(option)}`}
           >
             {option.text}
           </button>
