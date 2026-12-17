@@ -79,7 +79,7 @@ export default function LandingPage() {
   return (
     <main>
       {/* Hero */}
-      <section className="from-brand-50 bg-gradient-to-b to-white">
+      <section className="from-brand-50 bg-linear-to-b to-white">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 md:py-24 lg:grid-cols-2">
           <div>
             <p className="bg-accent-100 text-accent-700 inline-block rounded-full px-3 py-1 text-xs font-semibold tracking-wide uppercase">
