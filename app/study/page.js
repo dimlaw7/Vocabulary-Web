@@ -15,6 +15,7 @@ import {
 import ChoiceExercise from "../components/study/ChoiceExercise";
 import SentenceExercise from "../components/study/SentenceExercise";
 import TypedExercise from "../components/study/TypedExercise";
+import SessionSummary from "../components/study/SessionSummary";
 
 const RELEARN_GAP = 3; // cards before a missed word comes back
 const MAX_RELEARN_ATTEMPTS = 3;
@@ -48,6 +49,7 @@ export default function StudyPage() {
   const [loading, setLoading] = useState(true);
   const [sessionTotal, setSessionTotal] = useState(0);
   const [reviewedCount, setReviewedCount] = useState(0);
+  const [sessionLog, setSessionLog] = useState([]);
 
   const queueRef = useRef([]); // [{ word, relearn, attempts }]
   const allWordsRef = useRef([]);
@@ -207,6 +209,10 @@ export default function StudyPage() {
         typoNote,
       });
       setReviewedCount((current) => current + 1);
+      setSessionLog((current) => [
+        ...current,
+        { id: word.id, word: word.word, result: reviewResult },
+      ]);
     } catch (error) {
       console.error("Failed to save review:", error);
     }
@@ -226,40 +232,7 @@ export default function StudyPage() {
   }
 
   if (!word) {
-    return (
-      <main className="min-h-screen bg-slate-50 px-6">
-        <StudyHeader right={dashboardLink} />
-
-        <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-2xl items-center justify-center">
-          <div className="w-full rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm md:p-12">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-2xl text-emerald-500">
-              ✓
-            </div>
-
-            <h1 className="text-ink mt-6 text-3xl font-bold tracking-tight">
-              You&apos;re all caught up!
-            </h1>
-
-            <p className="mt-3 font-medium text-emerald-600">
-              You reviewed {reviewedCount}{" "}
-              {reviewedCount === 1 ? "word" : "words"} this session.
-            </p>
-
-            <p className="mx-auto mt-3 max-w-md leading-7 text-slate-500">
-              There are no words due for review right now. Come back later and
-              keep building your recall.
-            </p>
-
-            <Link
-              href="/"
-              className="bg-brand-600 hover:bg-brand-700 mt-8 inline-flex rounded-xl px-6 py-3 font-semibold text-white transition"
-            >
-              Back to dashboard
-            </Link>
-          </div>
-        </div>
-      </main>
-    );
+    return <SessionSummary log={sessionLog} />;
   }
 
   if (outcome) {
