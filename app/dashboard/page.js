@@ -81,7 +81,7 @@ export default function DashboardPage() {
   if (data.totalWords === 0) {
     return (
       <AppShell>
-        <section className="from-brand-700 to-brand-900 rounded-3xl bg-gradient-to-br p-8 text-white md:p-12">
+        <section className="from-brand-700 to-brand-900 rounded-3xl bg-linear-to-br p-8 text-white md:p-12">
           <p className="text-brand-100 text-sm font-semibold">
             Welcome to LexiMind
           </p>
@@ -172,7 +172,7 @@ export default function DashboardPage() {
       )}
 
       <section className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
-        <div className="from-brand-700 to-brand-900 rounded-3xl bg-gradient-to-br p-7 text-white">
+        <div className="from-brand-700 to-brand-900 rounded-3xl bg-linear-to-br p-7 text-white">
           <p className="text-brand-100 text-sm font-semibold">Today</p>
 
           <h2 className="mt-1 text-3xl font-bold">
